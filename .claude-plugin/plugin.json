@@ -1,12 +1,12 @@
 {
-  "name": "hyliacom-orchestrator",
-  "version": "0.4.0",
+  "name": "general-orchestrator",
+  "version": "0.5.0",
   "description": "One person's orchestrator for any project: stories written with you, built one acceptance criterion at a time by a builder agent, reviewed before every pull request, kept to the project's own norms. It commits and opens the pull requests on GitHub or Bitbucket, or leaves every commit to you. Its files stay on your machine, out of git.",
   "author": {
     "name": "Hyliacom",
-    "url": "https://github.com/SergioHyliacom/hyliacom-orchestrator"
+    "url": "https://github.com/SergioHyliacom/general-orchestrator"
   },
-  "homepage": "https://github.com/SergioHyliacom/hyliacom-orchestrator",
+  "homepage": "https://github.com/SergioHyliacom/general-orchestrator",
   "license": "MIT",
   "keywords": [
     "orchestration",

@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GUARD = path.resolve(HERE, "..", "hooks", "guard.mjs");
 const STORIES = path.resolve(HERE, "..", "scripts", "stories.mjs");
-const BUILDER = "hyliacom-orchestrator:builder";
+const BUILDER = "general-orchestrator:builder";
 
 const STORY = ({ tags = [], blockedBy = [], marker = "[unbuilt]" } = {}) => `---
 id: PRU-9

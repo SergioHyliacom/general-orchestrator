@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const GUARD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks", "guard.mjs");
-const BUILDER = "hyliacom-orchestrator:builder";
+const BUILDER = "general-orchestrator:builder";
 
 function project(config = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "guard-loops-"));

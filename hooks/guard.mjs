@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// hyliacom-orchestrator guard. Claude Code hook for SessionStart, PreToolUse, PostToolUse, PostToolUseFailure and
+// general-orchestrator guard. Claude Code hook for SessionStart, PreToolUse, PostToolUse, PostToolUseFailure and
 // SubagentStop.
 // Inert unless the repository has .orchestrator.json at its root, or had it when the last agent was launched.
 // Exit 0 = allow. Exit 2 = block; stderr goes back to Claude. Exit 0 with permissionDecision "ask" on
@@ -23,14 +23,14 @@ const BUILDER = /(^|:)([a-z0-9]+-)*builder$/;
 if (["PostToolUse", "PostToolUseFailure"].includes(input.hook_event_name) && !BUILDER.test(String(input.agent_type ?? ""))) process.exit(0);
 
 function block(reason) {
-  process.stderr.write(`hyliacom-orchestrator: ${reason}\n`);
+  process.stderr.write(`general-orchestrator: ${reason}\n`);
   process.exit(2);
 }
 
 // A command the human must confirm. It is reported only after every other check on the line passed,
 // so a blocked command never reaches the prompt.
 let confirmReason = null;
-const confirm = (reason) => { confirmReason ??= `hyliacom-orchestrator: ${reason}`; };
+const confirm = (reason) => { confirmReason ??= `general-orchestrator: ${reason}`; };
 
 function toplevel(dir) {
   let d = path.resolve(dir);
@@ -138,6 +138,12 @@ const GATE_MODES = ["off", "observe", "enforce"];
 const gates = config.gates ?? {};
 if (gates.protected !== undefined && !GATE_MODES.includes(gates.protected)) block(`${STATE}.json → gates.protected is "${gates.protected}": it must be off, observe or enforce.`);
 const protectedMode = gates.protected ?? "observe";
+// The web gate: only the web-researcher reads the web, and it has no shell and reads no file. Any other role agent
+// that reaches it from a shell (curl, wget, Invoke-WebRequest…) would hold the three things a page with hidden
+// instructions needs: the page, this machine's files, and a way out. Its own machine (localhost) is not the web.
+// A fetch from inside a script (node -e, python3 -c) is not seen here.
+if (gates.web !== undefined && !GATE_MODES.includes(gates.web)) block(`${STATE}.json → gates.web is "${gates.web}": it must be off, observe or enforce.`);
+const webMode = gates.web ?? "observe";
 // A path ending in / is a folder; * stays inside one folder, ** crosses them (as riskPaths in stories.mjs).
 function globRe(glob) {
   const g = key(String(glob));
@@ -190,6 +196,24 @@ function gateLog(gate, verdict, what) {
 const protectedReason = (rel, kind) => kind === "core"
   ? `${rel} is the orchestrator's configuration or one of the project's norms, and it judges your work: no role agent changes it. Report what should change there, and why.`
   : `${rel} configures a check that judges this change, so no role agent changes it on a story's branch (${branchNow() || "this one"}). Report what should change there, and why: a check's configuration changes in work outside the stories.`;
+const NET_CLIENT = /^(curl|wget|http|https|xh|nc|ncat|netcat|telnet|ssh|scp|sftp|ftp|invoke-webrequest|iwr|invoke-restmethod|irm|start-bitstransfer)(\.exe)?$/i;
+const LOCAL_HOST = /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:[^@/\s]+@)?(localhost|127(?:\.\d{1,3}){3}|\[::1\]|0\.0\.0\.0)(?::\d+)?(?:[/?#]|$)/i;
+// A network client run by a role agent: allowed when every address it names is this machine, and it names one.
+function checkWeb(tokens) {
+  if (!inSubagent || webMode === "off" || !NET_CLIENT.test(path.basename(tokens[0]))) return;
+  const args = tokens.slice(1).filter((t) => !t.startsWith("-"));
+  const urls = args.filter((t) => /^[a-z][a-z0-9+.-]*:\/\//i.test(t));
+  const local = args.filter((t) => LOCAL_HOST.test(t));
+  if (local.length && urls.every((u) => LOCAL_HOST.test(u))) return;
+  // Only the hosts go to the record: a query string can carry a token.
+  const hosts = urls.map((u) => { try { return new URL(u).host; } catch { return "?"; } });
+  const what = `${path.basename(tokens[0])} ${hosts.join(" ") || "?"}`;
+  if (webMode === "enforce") {
+    gateLog("web", "blocked", what);
+    block(`${agentType} does not read the web: only a web-researcher does, with no shell and no files. Say in your report what you need to know from the web, and the orchestrator briefs one.`);
+  }
+  gateLog("web", "observed", what);
+}
 function checkProtected(rel, how) {
   if (!writerRole || protectedMode === "off" || rel.startsWith("..")) return;
   const kind = protectedKind(rel);
@@ -306,7 +330,7 @@ if (input.hook_event_name === "SessionStart") {
   const scripts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "scripts");
   const where = ` The story scripts are this plugin's: \`<scripts>\` in the skills is ${scripts}; run them from inside the repository.`;
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart",
-    additionalContext: `This project uses hyliacom-orchestrator. Load the hyliacom-orchestrator:orchestrate skill before any work and follow it.${where}` } }));
+    additionalContext: `This project uses general-orchestrator. Load the general-orchestrator:orchestrate skill before any work and follow it.${where}` } }));
   process.exit(0);
 }
 
@@ -334,7 +358,7 @@ if (input.hook_event_name === "PreToolUse" && ["Agent", "SendMessage"].includes(
   const runs = runsSinceCommit(b);
   if (runs.length < maxRuns) process.exit(0);
   const minutes = Math.round(runs.reduce((s, r) => s + (r.ms ?? 0), 0) / 60000);
-  const reason = `hyliacom-orchestrator: ${role.split(":").pop()} lleva ${runs.length} ejecuciones sin commit en ${b.branch}: `
+  const reason = `general-orchestrator: ${role.split(":").pop()} lleva ${runs.length} ejecuciones sin commit en ${b.branch}: `
     + `${runs.map((r) => `${r.change ?? "?"} → ${r.status ?? "sin informe"}`).join(" · ")}${minutes ? ` (${minutes} min)` : ""}. ¿Lanzar otra?`;
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse",
     permissionDecision: "ask", permissionDecisionReason: reason } }));
@@ -377,7 +401,7 @@ if (input.hook_event_name === "PostToolUse" || input.hook_event_name === "PostTo
   }
   writeBreaker(b);
   if (notes.length) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: input.hook_event_name,
-    additionalContext: `hyliacom-orchestrator: ${notes.join(" ")}` } }));
+    additionalContext: `general-orchestrator: ${notes.join(" ")}` } }));
   process.exit(0);
 }
 
@@ -615,6 +639,7 @@ if (input.hook_event_name === "PreToolUse" && ["Bash", "PowerShell"].includes(in
       else if (dest) here = path.join(homedir(), dest.slice(1));
       continue;
     }
+    checkWeb(tokens);
     if (isGit(tokens[0])) {
       if (readOnlyRole && !readsOnly(tokens.slice(1))) block(`${agentType} is read-only. It may only run git commands that read.`);
       checkGit(tokens.slice(1), here);

@@ -11,7 +11,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const GUARD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks", "guard.mjs");
-const BUILDER = "hyliacom-orchestrator:builder";
+const BUILDER = "general-orchestrator:builder";
 
 function project(roles = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "guard-roles-"));
@@ -73,6 +73,16 @@ test("un rol del proyecto con rutas escribe solo en ellas", () => {
   const judge = p.write("security-reviewer", "apps/api/nif.go");
   assert.equal(judge.status, 2, judge.stderr);
   assert.match(judge.stderr, /is read-only/);
+});
+
+test("el web-researcher solo escribe su informe, aunque la configuración le dé rutas", () => {
+  const p = project({ "web-researcher": { paths: ["locales/"] } });
+  const role = "general-orchestrator:web-researcher";
+  const w = p.write(role, "locales/es.json");
+  assert.equal(w.status, 2, w.stderr);
+  assert.match(w.stderr, /is read-only/);
+  const report = p.write(role, ".orchestrator/work/PRU-1/web-pnpm.md");
+  assert.equal(report.status, 0, report.stderr);
 });
 
 test("al parar, un rol con rutas responde de lo que tocó fuera de ellas, sin contar en el cortocircuito", () => {

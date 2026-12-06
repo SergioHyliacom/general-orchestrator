@@ -1,4 +1,4 @@
-# hyliacom-orchestrator
+# general-orchestrator
 
 Plugin de Claude Code para desarrollar cualquier proyecto historia a historia, con una sola persona al mando. Sale de `easyone-orchestrator`, la adaptación de Hyliacom para EASY One, que a su vez parte del [Orchestrator](https://github.com/sydneydesign/Orchestrator) de Sydney y Claude. Esta versión no lleva nada de EASY One: lo que obliga en cada proyecto lo dicen sus propias normas.
 
@@ -12,6 +12,7 @@ Plugin de Claude Code para desarrollar cualquier proyecto historia a historia, c
 - **Una guardia** (un hook) impide lo peligroso: ningún agente hace commit, push ni merge; cada uno escribe solo donde le toca; nadie toca los tests bloqueados, las historias ni las normas del proyecto; y nada se salta los hooks de git ni fuerza un push.
 - **Un builder que da vueltas se para pronto.** La guardia lee la salida de cada test y cada check que lanza, también cuando la recorta con `| tail` o `| grep`. El mismo fallo tres veces en una ejecución, o diez checks fallidos, y el builder deja de probar y te dice qué intentó. Tras tres ejecuciones sin commit, te pregunta antes de lanzar otra.
 - **Lo que juzga un cambio queda fuera de su alcance.** Ningún agente toca `.orchestrator.json` ni las normas, ni, en la rama de una historia, la configuración de los checks; y una rama no apaga un check en su código (`eslint-disable`, `//nolint`, un test saltado) sin tu ok. Cada compuerta empieza en modo `observe`: apunta lo que bloquearía y no bloquea nada hasta que la pases a `enforce`.
+- **Quien lee la web no toca tu equipo.** Solo el agente `web-researcher` busca y lee en internet, y no puede leer ficheros ni ejecutar nada: una página con instrucciones escondidas no encuentra qué llevarse ni con qué. Los demás agentes leen tu código y no salen a la web; la compuerta `web` de la guardia apunta (o, en `enforce`, para) cada `curl`, `wget` o similar que lancen hacia fuera de tu máquina.
 - **Al cerrar cada entrega, una auditoría por muestreo**, si la pides, contra las normas del proyecto. Lo que puede repetirse se propone como comprobación de la máquina o como línea de una norma, siempre por PR.
 
 ## Instalar el plugin
@@ -19,8 +20,8 @@ Plugin de Claude Code para desarrollar cualquier proyecto historia a historia, c
 **Solo para ti y solo en el proyecto donde lo uses.** Abre una terminal en la carpeta del proyecto y ejecuta:
 
 ```
-claude plugin marketplace add SergioHyliacom/hyliacom-orchestrator
-claude plugin install hyliacom-orchestrator@hyliacom-orchestrator --scope local
+claude plugin marketplace add SergioHyliacom/general-orchestrator
+claude plugin install general-orchestrator@general-orchestrator --scope local
 ```
 
 `--scope local` lo apunta en `.claude/settings.local.json`, que no se sube: nadie más lo ve ni lo carga. Cada clon lo instala por su cuenta.
@@ -33,7 +34,7 @@ Claude Code carga los plugins al arrancar. Después de instalar, abre una sesió
 
 ## Preparar un proyecto
 
-En un proyecto sin `.orchestrator.json` el plugin no hace nada: la guardia está inactiva y la sesión no carga el método. Para empezar, pídeselo a Claude («prepara el orquestador en este proyecto», o `/hyliacom-orchestrator:orchestrate`) y lo hace contigo, paso a paso (skill `orchestrate`, `references/setup.md`):
+En un proyecto sin `.orchestrator.json` el plugin no hace nada: la guardia está inactiva y la sesión no carga el método. Para empezar, pídeselo a Claude («prepara el orquestador en este proyecto», o `/general-orchestrator:orchestrate`) y lo hace contigo, paso a paso (skill `orchestrate`, `references/setup.md`):
 
 1. Excluye sus ficheros en `.git/info/exclude`, nunca en el `.gitignore` compartido:
 
@@ -91,7 +92,8 @@ Siguen el preset *balanced* de [gentle-ai](https://github.com/Gentleman-Programm
 | Tu sesión, que es el orquestador | prepara el proyecto, escribe las historias contigo, propone las decisiones, encarga el trabajo a los agentes y comprueba lo que traen | el que tengas puesto en Claude Code; pensado para Opus (`/model opus`) |
 | `builder` | cada criterio, test primero | Sonnet |
 | `reviewer` | la revisión antes de cada PR, en dos partes a la vez: tests y criterios, y código | Sonnet, los dos |
-| `researcher` | las investigaciones de solo lectura | Sonnet |
+| `researcher` | las investigaciones de solo lectura en el código | Sonnet |
+| `web-researcher` | las investigaciones en la web, sin acceso a tus ficheros | Sonnet |
 | `auditor` | la auditoría de cada entrega | Sonnet |
 
 Ningún agente fija el esfuerzo: cada uno usa el de su modelo por defecto. La guardia y el validador son scripts de Node y no usan ningún modelo.
@@ -105,7 +107,8 @@ Para ganar velocidad sin perder criterio, la revisión se parte en dos que corre
 | `agents/builder.md` | El único agente que escribe código: un criterio o una tarea por encargo, en todas las capas que toque |
 | `agents/reviewer.md` | La revisión de cada PR, en dos partes que corren a la vez: tests y criterios por un lado; código, normas y el checklist del proyecto si tiene, por otro |
 | `agents/auditor.md` | Auditoría por muestreo al cerrar cada entrega, contra las normas del proyecto |
-| `agents/researcher.md` | Investigación de solo lectura |
+| `agents/researcher.md` | Investigación de solo lectura en el repositorio y el equipo, sin web |
+| `agents/web-researcher.md` | Investigación en la web, sin acceso a tus ficheros ni a la terminal |
 | `skills/orchestrate/` | El día a día de la sesión. Un núcleo corto (`SKILL.md`) y referencias que se leen solo cuando el trabajo las necesita (`references/`): preparar un proyecto, desarrollo, encargos a los agentes, trabajo fuera de las historias, auditoría, mapa de riesgo, compuertas, dónde vive cada cosa, git, y acceso a GitHub y Bitbucket |
 | `skills/que-hago/` | En qué punto estás y qué sigue: rama, historias, PR y bitácora. Claude la carga al empezar y cuando preguntas qué te toca |
 | `skills/stories/` | Cómo es una historia, sus criterios y sus marcas |
@@ -127,7 +130,17 @@ El número de `version` en `.claude-plugin/plugin.json` decide qué recibes: Cla
 - **El número del medio** (`0.1.0` → `0.2.0`) cuando cambia cómo se trabaja.
 - **El último** (`0.1.0` → `0.1.1`) cuando solo se arregla algo.
 
-Se actualiza con `claude plugin update hyliacom-orchestrator@hyliacom-orchestrator` y reiniciando Claude Code.
+Se actualiza con `claude plugin update general-orchestrator@general-orchestrator` y reiniciando Claude Code.
+
+**De hyliacom-orchestrator a general-orchestrator (0.5.0):** el plugin cambió de nombre, y su repositorio también (`SergioHyliacom/general-orchestrator`; GitHub redirige el viejo). Una instalación con el nombre viejo no recibe la 0.5.0. En cada proyecto que lo tenga, desinstala el viejo, instala el nuevo y reinicia Claude Code:
+
+```
+claude plugin marketplace add SergioHyliacom/general-orchestrator
+claude plugin uninstall hyliacom-orchestrator@hyliacom-orchestrator --scope local
+claude plugin install general-orchestrator@general-orchestrator --scope local
+```
+
+Cuando no quede ninguno, `claude plugin marketplace remove hyliacom-orchestrator`. Los ficheros del método en cada proyecto (`.orchestrator.json`, `.orchestrator/`) no cambian.
 
 ## Relación con easyone-orchestrator
 

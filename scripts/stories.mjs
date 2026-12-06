@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Story validator and map generator (hyliacom-orchestrator). No dependencies: Node >= 20.
+// Story validator and map generator (general-orchestrator). No dependencies: Node >= 20.
 //
 //   node stories.mjs                 generate the map with the last saved test results (map.md is never committed)
 //   node stories.mjs --tests         run the test commands (Go, Vitest, end-to-end...), then generate the map

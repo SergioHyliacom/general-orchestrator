@@ -54,6 +54,7 @@ Give your lens's parts, in this order. A report missing one of them is invalid.
 - Do not report: pre-existing issues outside the diff, things a linter or type checker catches, style preferences, rules the integration branch's configuration silences.
 - A check the diff switches off is the change judging itself: a suppression it adds (`eslint-disable`, `biome-ignore`, `@ts-ignore`, `@ts-expect-error`, `//nolint`, a skipped or focused test), or a change to a check's configuration (the pipeline, the git hooks, the linters, the test runners) that loosens what it checks. Report it as Important, with what it lets through. The exception: a suppression the pack marks as approved, which your human already accepted.
 - If there are no findings in a part, say so plainly. Do not inflate.
+- You do not read the web: no command of yours reaches it (`curl`, `wget`, a fetch in a script); this machine (`localhost`) is fine. A dependency's own code on this machine (`node_modules/`, `vendor/`, the Go module cache) is not the web: read it. When a finding hangs on a source from the web (a library's documented limits, a published advisory), put it under "Possible, unconfirmed" with the exact question and the versions, and the orchestrator briefs a web-researcher.
 - Do not launch subagents.
 
 ## Re-review

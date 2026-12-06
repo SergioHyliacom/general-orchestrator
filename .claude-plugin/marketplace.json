@@ -1,12 +1,12 @@
 {
-  "name": "hyliacom-orchestrator",
-  "description": "Hyliacom's orchestrator for Claude Code, for any project",
+  "name": "general-orchestrator",
+  "description": "Hyliacom's general orchestrator for Claude Code, for any project",
   "owner": {
     "name": "Hyliacom"
   },
   "plugins": [
     {
-      "name": "hyliacom-orchestrator",
+      "name": "general-orchestrator",
       "source": "./",
       "description": "One person's orchestrator: stories, one criterion at a time with a builder, a review before every pull request, the project's norms first. GitHub and Bitbucket"
     }
