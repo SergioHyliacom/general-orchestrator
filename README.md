@@ -13,6 +13,7 @@ Plugin de Claude Code para desarrollar cualquier proyecto historia a historia, c
 - **Un builder que da vueltas se para pronto.** La guardia lee la salida de cada test y cada check que lanza, también cuando la recorta con `| tail` o `| grep`. El mismo fallo tres veces en una ejecución, o diez checks fallidos, y el builder deja de probar y te dice qué intentó. Tras tres ejecuciones sin commit, te pregunta antes de lanzar otra.
 - **Lo que juzga un cambio queda fuera de su alcance.** Ningún agente toca `.orchestrator.json` ni las normas, ni, en la rama de una historia, la configuración de los checks; y una rama no apaga un check en su código (`eslint-disable`, `//nolint`, un test saltado) sin tu ok. Cada compuerta empieza en modo `observe`: apunta lo que bloquearía y no bloquea nada hasta que la pases a `enforce`.
 - **Quien lee la web no toca tu equipo.** Solo el agente `web-researcher` busca y lee en internet, y no puede leer ficheros ni ejecutar nada: una página con instrucciones escondidas no encuentra qué llevarse ni con qué. Los demás agentes leen tu código y no salen a la web; la compuerta `web` de la guardia apunta (o, en `enforce`, para) cada `curl`, `wget` o similar que lancen hacia fuera de tu máquina.
+- **Las pantallas y los textos no deben parecer hechos por una IA.** Cuando un encargo toca una pantalla o un texto que lee una persona, el builder y el revisor pasan la lista de `references/ai-smells.md`, traída del Orchestrator de Sydney: etiquetas encima de cada título, insignias de estados que nunca cambian, degradados morados, tarjetas dentro de tarjetas, emojis de adorno, textos que cuentan cómo está hecho el producto en vez de lo que la persona consigue. Si el diseño o las normas del proyecto piden otra cosa, mandan ellos.
 - **Al cerrar cada entrega, una auditoría por muestreo**, si la pides, contra las normas del proyecto. Lo que puede repetirse se propone como comprobación de la máquina o como línea de una norma, siempre por PR.
 
 ## Instalar el plugin
@@ -109,10 +110,11 @@ Para ganar velocidad sin perder criterio, la revisión se parte en dos que corre
 | `agents/auditor.md` | Auditoría por muestreo al cerrar cada entrega, contra las normas del proyecto |
 | `agents/researcher.md` | Investigación de solo lectura en el repositorio y el equipo, sin web |
 | `agents/web-researcher.md` | Investigación en la web, sin acceso a tus ficheros ni a la terminal |
-| `skills/orchestrate/` | El día a día de la sesión. Un núcleo corto (`SKILL.md`) y referencias que se leen solo cuando el trabajo las necesita (`references/`): preparar un proyecto, desarrollo, encargos a los agentes, trabajo fuera de las historias, auditoría, mapa de riesgo, compuertas, dónde vive cada cosa, git, y acceso a GitHub y Bitbucket |
+| `skills/orchestrate/` | El día a día de la sesión. Un núcleo corto (`SKILL.md`) y referencias que se leen solo cuando el trabajo las necesita (`references/`): preparar un proyecto, desarrollo, encargos a los agentes, los olores a IA en pantallas y textos, trabajo fuera de las historias, auditoría, mapa de riesgo, compuertas, dónde vive cada cosa, git, y acceso a GitHub y Bitbucket |
 | `skills/que-hago/` | En qué punto estás y qué sigue: rama, historias, PR y bitácora. Claude la carga al empezar y cuando preguntas qué te toca |
 | `skills/stories/` | Cómo es una historia, sus criterios y sus marcas |
 | `scripts/stories.mjs` | El validador de historias, el generador del mapa y el paquete de cada revisión (`--review`: el diff, los commits, los tests bloqueados y las normas, sacados de git una sola vez). El proyecto no guarda copia: la sesión ejecuta el del plugin, y nunca va al pipeline |
+| `scripts/check-docs.mjs` | Comprueba que el texto de las skills y los agentes no contradice al código: cada fichero que nombra existe, cada flag existe en su script y cada clave de `.orchestrator.json` la lee un script o está en la referencia de configuración. Lo pasan los tests |
 | `hooks/guard.mjs` | La guardia |
 | `hooks/test-output.mjs` | La lectura de la salida de los tests y los checks (Go, Vitest, Playwright, `node --test`, tsc, Biome): si fallaron y qué falló |
 | `tests/` | Los tests de la guardia y de los scripts: `node --test "tests/*.test.mjs"` |
@@ -150,7 +152,7 @@ Las skills y los agentes van en inglés, como en el original: los lee el modelo.
 
 ## Estado
 
-- **Probado:** la guardia (escenarios simulados de cada rol, el cortocircuito del builder, las compuertas, las normas configurables, los merges de GitHub y de Bitbucket), la lectura de la salida de los tests y el validador (resultados de Go, Vitest y JUnit, y ADR en sus formatos habituales) y el paquete de revisión, con `node --test "tests/*.test.mjs"`. `claude plugin validate` pasa.
+- **Probado:** la guardia (escenarios simulados de cada rol, el cortocircuito del builder, las compuertas, las normas configurables, los merges de GitHub y de Bitbucket), la lectura de la salida de los tests y el validador (resultados de Go, Vitest y JUnit, y ADR en sus formatos habituales), el paquete de revisión y que el texto no contradice al código, con `node --test "tests/*.test.mjs"`. `claude plugin validate` pasa.
 - **Sin probar todavía:** las skills en un proyecto real que no sea EASY One, el flujo de PR de GitHub de principio a fin, y la revisión en dos partes a la vez. El primer proyecto sirve de piloto.
 
 ## Autores

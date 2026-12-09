@@ -83,7 +83,8 @@ Write it from their answers and what you read, show it to them with a line on ea
 | `roles` | the builder's fast checks (`onStop`) and, when needed, the paths it may write (`paths`); other roles of the project | `references/roles.md` |
 | `riskTags`, `riskPaths` | the risk map | `references/risk-map.md` |
 | `gates` | the gates' modes, `observe` by default | `references/gates.md` |
-| `contract`, `ui`, `runnerLimit`, `audit.sample` | an API spec and its regeneration; the UI check; what no machine can verify; the audit's sample | `agents/builder.md`, `references/audit.md` |
+| `ui` | the UI check: `devUrl`, the address the builder opens; `testData`, the accounts and data it exercises the criterion with; `writesProduction`, `true` when that address writes real data, and the builder then creates and changes only that test data | `agents/builder.md`, rule 13 |
+| `contract`, `runnerLimit`, `audit.sample` | an API spec and its regeneration; what no machine can verify; the audit's sample | `agents/builder.md`, `references/audit.md` |
 
 Leave `roles` out until the fast checks run green on the integration branch: without it, development is not open, and nobody builds against checks that already fail.
 

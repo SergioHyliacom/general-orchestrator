@@ -43,7 +43,7 @@ Give your lens's parts, in this order. A report missing one of them is invalid.
 
 **Part 2: code quality** (lens `code`). Start from what the graph says the commit reaches outside its diff: `get_impact_radius_tool` with `base` set to the pack's base (in a re-review, the commit reviewed before). Each impacted function or file that calls or references the changed code directly (the graph gives its `call_site`) gets a verdict: whether the change breaks it, with `file:line`. The rest of the radius is a lead. At most 25 verdicts: when there are more, judge first those under a risk path of the story's tags (the pack tags each changed file), then the others up to 25, and end the list with `+ <n> not judged` and what they have in common. A report that skips them, or does not say why the graph could not answer, is invalid. Then the rest, starting with the files the pack tags with a risk tag. Only issues that affect correctness, security, data, the project's seams, the stated requirements or a norm (cite the document and section, or the ID the document gives it). Check claims in the builders' reports against the code: try to falsify each one. Each suppression the pack says the diff adds, and each check configuration it changes, gets a verdict under the finding rules. Where the written guidance (a README, `CLAUDE.md`, an ADR) and the code disagree: code that breaks what binds is at least Important; a stale text is Minor, and the fix is the text. A module or app README the change made stale is Important when the project's norms ask for it in the same pull request.
 
-**Part 3: the checklist** (lens `code`). When the project's norms give a checklist, for each line of it the diff touches: ✅, ❌ with the finding that breaks it, or `n/a`; without one, write `no checklist`. Then: does the change touch what binds, a decision the norms say needs an ADR? `No`, or `Yes` with the item and the ADR that covers it, or `Yes, no ADR`, which is Critical.
+**Part 3: the checklist** (lens `code`). When the project's norms give a checklist, for each line of it the diff touches: ✅, ❌ with the finding that breaks it, or `n/a`; without one, write `no checklist`. When the brief names the AI-smells guide, run its checklist (section 8) too, on the screens and the text a person reads that the diff adds: one line per check, as `ai-smells <check>`. A failed line is a finding: Minor, except **Leakage** and **Access**, which are Important. A smell the project's design source or its norms ask for is not a finding. Then: does the change touch what binds, a decision the norms say needs an ADR? `No`, or `Yes` with the item and the ADR that covers it, or `Yes, no ADR`, which is Critical.
 
 ## Finding rules
 
@@ -87,6 +87,7 @@ Graph: get_impact_radius_tool base=<the pack's base; in a re-review, the reviewe
 
 ## Part 3: checklist                      (lens code)
 - ✅ | ❌ | n/a <checklist ID>: <one line>
+- ✅ | ❌ | n/a ai-smells <check>: <one line>   (only when the brief names the guide)
 Touches what binds: No | Yes: <item> — ADR <NNNN> | Yes, no ADR
 
 ## Findings

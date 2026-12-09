@@ -50,6 +50,8 @@ Escalate instead of guessing when: <the open points you can foresee>
 
 Pass the story file's path, never a paraphrase, and never paste the conversation. Work your human asked for outside a criterion carries their own words under `Request:`, copied, not retold: `Change:` is your reading of them, and the agent needs both to see where they part.
 
+**A screen, or text a person reads.** When the work touches either, the builder's brief, and the `code` lens reviewer's, name in `Constraints:` the absolute path of this skill's `references/ai-smells.md`, with "read it; run its checklist (section 8) on what the change adds". The project's design source and its norms win over the guide.
+
 ## Read the report
 
 Its first line is `<name>: <status>`.
